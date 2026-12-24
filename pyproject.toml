@@ -27,3 +27,6 @@ Repository = "https://github.com/convexpi/replications"
 
 [tool.setuptools.packages.find]
 include = ["replications*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
