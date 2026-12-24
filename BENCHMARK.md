@@ -4,32 +4,34 @@ Canonical strategies, each **recomputed from underlying building blocks** and sc
 sample by splitting at the paper's publication year (the McLean & Pontiff test). The *OSAP*
 column reports the correlation of our reconstruction with the Open Source Asset Pricing
 single-name long-short returns (a different construction, so 0.4-0.8 is a genuine match).
-Regenerate with `python tools/gen_benchmark.py`. Verdicts are honest, not editorial.
+Calculated 2026-12-20 UTC. See [results.json](results.json) for input dates,
+hashes and cost assumptions. OSAP comparisons have a separate refresh cycle.
+See [refresh instructions](README.md#refresh-the-leaderboard) before regenerating.
 
 | Strategy | Paper | Pub. | IS Sharpe | OOS Sharpe | Decay | Verdict | OSAP |
 |---|---|---:|---:|---:|---:|---|---|
-| Amihud illiquidity [^1] | Illiquidity and Stock Returns | 2002 | 1.55 | 0.65 | 58% | decayed | — |
-| Idiosyncratic volatility puzzle [^2] | The Cross-Section of Volatility and Expected Returns | 2006 | 0.16 | -0.04 | 124% | dormant | clear (0.93) |
-| Asset-class momentum [^3] | Value and Momentum Everywhere | 2013 | 0.28 | 0.63 | improved | alive | — |
-| MAX effect (lottery stocks) [^4] | Maxing Out | 2011 | -0.11 | -0.30 | — | dormant | — |
-| Earnings yield (P/E effect) [^5] | Investment Performance of Common Stocks in Relation to Their Price-Earnings Ratios | 1977 | 0.74 | 0.25 | 66% | dormant | partial (0.68) |
-| Investment (CMA) | Asset Growth and the Cross-Section of Stock Returns | 2008 | 0.71 | 0.05 | 93% | dormant | weak (0.38) |
-| Long-term reversal | Does the Stock Market Overreact? | 1985 | 0.20 | 0.07 | 66% | dormant | partial (0.67) |
-| Value (HML) | Common Risk Factors in the Returns on Stocks and Bonds | 1993 | 0.49 | 0.20 | 58% | decayed | partial (0.55) |
-| Operating profitability (RMW) [^6] | A five-factor asset pricing model | 2015 | 0.24 | 0.21 | 12% | weak | — |
-| Size (SMB) | The Relationship Between Return and Market Value of Common Stocks | 1981 | 0.20 | -0.01 | 108% | dormant | partial (0.63) |
-| Betting against beta [^7] | Betting Against Beta | 2014 | 0.29 | 0.08 | 74% | dormant | partial (0.41) |
-| Pairs trading (distance) [^8] | Pairs Trading | 2006 | -0.05 | 0.10 | — | dormant | — |
-| 52-week high momentum [^9] | The 52-Week High and Momentum Investing | 2004 | -0.40 | -0.27 | — | dormant | — |
-| Short-term reversal [^10] | Evidence of Predictable Behavior of Security Returns | 1990 | 5.11 | 1.25 | 76% | decayed | partial (0.44) |
-| Momentum (WML) | Returns to Buying Winners and Selling Losers | 1993 | 0.62 | 0.35 | 44% | alive | clear (0.74) |
+| Amihud illiquidity [^1] | Illiquidity and Stock Returns | 2002 | 1.55 | 0.69 | 56% | decayed | — |
+| Idiosyncratic volatility puzzle [^2] | The Cross-Section of Volatility and Expected Returns | 2006 | 0.16 | -0.05 | 128% | dormant | clear (0.93) |
+| Asset-class momentum [^3] | Value and Momentum Everywhere | 2013 | 0.28 | 0.58 | improved | alive | — |
+| MAX effect (lottery stocks) [^4] | Maxing Out | 2011 | -0.11 | -0.24 | — | dormant | — |
+| Earnings yield (P/E effect) [^5] | Investment Performance of Common Stocks in Relation to Their Price-Earnings Ratios | 1977 | 0.74 | 0.26 | 65% | dormant | partial (0.68) |
+| Investment (CMA) | Asset Growth and the Cross-Section of Stock Returns | 2008 | 0.71 | 0.10 | 86% | decayed | weak (0.38) |
+| Long-term reversal | Does the Stock Market Overreact? | 1985 | 0.20 | 0.08 | 61% | dormant | partial (0.67) |
+| Value (HML) | Common Risk Factors in the Returns on Stocks and Bonds | 1993 | 0.49 | 0.21 | 56% | decayed | partial (0.55) |
+| Operating profitability (RMW) [^6] | A five-factor asset pricing model | 2015 | 0.24 | 0.20 | 17% | weak | — |
+| Size (SMB) | The Relationship Between Return and Market Value of Common Stocks | 1981 | 0.20 | -0.02 | 110% | dormant | partial (0.63) |
+| Betting against beta [^7] | Betting Against Beta | 2014 | 0.29 | 0.12 | 57% | dormant | partial (0.41) |
+| Pairs trading (distance) [^8] | Pairs Trading | 2006 | -0.05 | 0.11 | — | dormant | — |
+| 52-week high momentum [^9] | The 52-Week High and Momentum Investing | 2004 | -0.40 | -0.26 | — | dormant | — |
+| Short-term reversal [^10] | Evidence of Predictable Behavior of Security Returns | 1990 | 5.11 | 1.24 | 76% | decayed | partial (0.44) |
+| Momentum (WML) | Returns to Buying Winners and Selling Losers | 1993 | 0.62 | 0.34 | 45% | alive | clear (0.74) |
 | Cash-flow yield (value) [^11] | Contrarian Investment, Extrapolation, and Risk | 1994 | 0.58 | -0.05 | 109% | dormant | weak (0.34) |
-| Dividend yield (D/P effect) [^12] | The effect of personal taxes and dividends on capital asset prices | 1979 | 0.13 | -0.01 | 106% | dormant | — |
+| Dividend yield (D/P effect) [^12] | The effect of personal taxes and dividends on capital asset prices | 1979 | 0.13 | -0.00 | 102% | dormant | — |
 | Industry momentum | Do Industries Explain Momentum? | 1999 | 0.47 | 0.37 | 22% | alive | partial (0.49) |
-| Trend (time-series momentum) [^13] | Time Series Momentum | 2012 | 0.09 | 0.46 | improved | alive | — |
-| Profitability (RMW) | The Other Side of Value | 2013 | 0.59 | 0.18 | 70% | decayed | partial (0.46) |
-| Net share issuance [^14] | Share Issuance and Cross-Sectional Returns | 2008 | 0.45 | 0.05 | 89% | decayed | partial (0.53) |
-| Accruals anomaly [^15] | Do Stock Prices Fully Reflect Information in Accruals and Cash Flows about Future Earnings? | 1996 | 0.63 | 0.23 | 64% | decayed | weak (0.30) |
+| Trend (time-series momentum) [^13] | Time Series Momentum | 2012 | 0.34 | 0.40 | improved | alive | — |
+| Profitability (RMW) | The Other Side of Value | 2013 | 0.59 | 0.12 | 79% | decayed | partial (0.46) |
+| Net share issuance [^14] | Share Issuance and Cross-Sectional Returns | 2008 | 0.45 | 0.06 | 86% | decayed | partial (0.53) |
+| Accruals anomaly [^15] | Do Stock Prices Fully Reflect Information in Accruals and Cash Flows about Future Earnings? | 1996 | 0.63 | 0.18 | 71% | decayed | weak (0.30) |
 
 [^1]: **Amihud illiquidity** — Even in this fixed basket of large, liquid Yahoo survivors the premium shows up (the relatively less-liquid large caps earn it) and then decays post-publication — the McLean-Pontiff pattern. Two honest catches: it is survivorship-biased and **gross of costs**, and the irony of this strategy is that its long leg holds the least-liquid names, which are the most expensive to trade — the very impact the premium compensates for — so net returns are materially lower than gross. The full effect is larger in small/micro caps (the paper's CRSP universe), beyond free data.
 [^2]: **Idiosyncratic volatility puzzle** — Univariate residual-variance sort (value-weighted quintiles). The puzzle is stronger with equal weighting and among small, illiquid names; this is the value-weighted spread, gross of transaction costs.

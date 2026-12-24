@@ -14,10 +14,13 @@ OSAP data: PredictorLSretWide.csv from the public OSAP release (downloaded once,
     python tools/validate_against_osap.py
 """
 from __future__ import annotations
+from hashlib import sha256
+from pathlib import Path
 import json, os
 import numpy as np
 import pandas as pd
-from replications import all_replications
+from replications import all_replications, data
+from replications.coverage import code_digest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.expanduser("~/.convexpi/osap/PredictorLSretWide.csv")
@@ -71,31 +74,47 @@ def _load_osap() -> pd.DataFrame:
 
 
 def _monthly(series: pd.Series) -> pd.Series:
-    s = series.dropna()
+    s = series.copy()
     s.index = pd.to_datetime(s.index)
-    m = (1 + s).resample("ME").prod() - 1
+    if not s.index.is_unique or not s.index.is_monotonic_increasing or not np.isfinite(s).all():
+        raise ValueError("Invalid return series")
+    m = (1 + s).resample("ME").prod(min_count=1) - 1
     m.index = m.index.to_period("M")
     return m
 
 
+def matched_stats(ours, theirs):
+    if not theirs.index.is_unique or not theirs.index.is_monotonic_increasing or theirs.index.hasnans:
+        raise ValueError("Invalid OSAP calendar")
+    matched = pd.concat([_monthly(ours).rename("ours"), theirs.rename("theirs")], axis=1).dropna()
+    if len(matched) < 36 or not np.isfinite(matched.to_numpy()).all():
+        raise ValueError("Need at least 36 finite monthly pairs")
+    corr = float(matched["ours"].corr(matched["theirs"]))
+    if not np.isfinite(corr):
+        raise ValueError("Undefined OSAP correlation")
+    return dict(correlation=round(corr, 3), n_months=len(matched), quality=_tier(corr),
+                first=str(matched.index[0]), last=str(matched.index[-1]))
+
+
 def main():
     osap = _load_osap()
+    digest = sha256(Path(CACHE).read_bytes()).hexdigest()
+    code = code_digest()
+    checked_at = data.utc_now()
     out = {}
     for name, rep in all_replications().items():
         acr = OSAP_MAP.get(name)
         rec = {"osap_acronym": acr, "correlation": None, "n_months": 0, "quality": "unverified"}
-        if acr and acr in osap.columns:
-            ours = _monthly(rep.build())
-            theirs = osap[acr].dropna()
-            j = pd.concat([ours.rename("o"), theirs.rename("t")], axis=1).dropna()
-            if len(j) >= 36:
-                corr = float(j["o"].corr(j["t"]))
-                rec.update(correlation=round(corr, 3), n_months=len(j), quality=_tier(corr))
+        if acr:
+            with data.capture_inputs() as records:
+                rec.update(matched_stats(rep.build(), osap[acr]))
+            rec.update(checked_at=checked_at, osap_sha256=digest, code_sha256=code,
+                       inputs={k: v["sha256"] for k, v in records.items()})
         out[name] = rec
         print(f"{name:40} OSAP={str(acr):<12} corr={rec['correlation']}  n={rec['n_months']}  {rec['quality']}")
 
-    with open(os.path.join(ROOT, "osap_validation.json"), "w") as f:
-        json.dump(out, f, indent=2)
+    data.atomic_write(Path(ROOT) / "osap_validation.json",
+                      (json.dumps(out, indent=2, allow_nan=False) + "\n").encode())
     print(f"\nwrote osap_validation.json")
 
 

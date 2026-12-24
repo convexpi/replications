@@ -106,15 +106,14 @@ class Replication(ABC):
 
         # Optional net-of-cost out-of-sample Sharpe, when the replication exposes a weight book.
         turnover = net_oos_sharpe = None
-        try:
-            from .costs import turnover_from_weights, net_returns
-            w = self.weights()
-            if w is not None and len(w):
-                turnover = round(turnover_from_weights(w), 3)
-                net = net_returns(oos, turnover, self.cost_bps, self.rebalances_per_year)
-                net_oos_sharpe = round(sharpe(net), 3)
-        except Exception:
-            pass
+        from .costs import turnover_from_weights, net_returns
+        w = self.weights()
+        if w is not None and as_of is not None:
+            w = w.loc[w.index <= pd.Timestamp(as_of)]
+        if w is not None and len(w):
+            turnover = round(turnover_from_weights(w), 3)
+            net = net_returns(oos, turnover, self.cost_bps, self.rebalances_per_year)
+            net_oos_sharpe = round(sharpe(net), 3)
 
         return {
             "name": self.name,
@@ -123,6 +122,12 @@ class Replication(ABC):
             "paper_doi": self.paper_doi,
             "pub_year": self.pub_year,
             "authors": self.authors,
+            "frequency": {252: "daily", 52: "weekly", 12: "monthly"}[_ann_factor(r.index)],
+            "cost_model": None if turnover is None else {
+                "method": "average_turnover",
+                "cost_bps": self.cost_bps,
+                "rebalances_per_year": self.rebalances_per_year,
+            },
             "start": str(r.index.min().date()),
             "end": str(r.index.max().date()),
             "in_sample_sharpe": None if is_s is None else round(is_s, 3),

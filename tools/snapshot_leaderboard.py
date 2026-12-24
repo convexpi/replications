@@ -1,14 +1,15 @@
 """Append a dated snapshot of the leaderboard to history/leaderboard.jsonl — turning the verdicts
 into a living time series. Run on a schedule by .github/workflows/leaderboard.yml (quarterly)."""
 import json, os, datetime
-from replications import all_replications
+
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HIST = os.path.join(ROOT, "history")
 
 def main():
     os.makedirs(HIST, exist_ok=True)
-    rows = [r.report_card() for r in all_replications().values()]
+    with open(os.path.join(ROOT, "results.json")) as f:
+        rows = json.load(f)
     snap = {
         "date": datetime.date.today().isoformat(),
         "strategies": [
